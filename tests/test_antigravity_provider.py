@@ -96,7 +96,7 @@ def test_provider_registry_and_no_api_key_needed(tmp_path: Path):
     assert p2.model_id == "gemini-4-neon-high"
     assert _key_vendor("antigravity:") is None
     assert _key_vendor("agy:gemini-4-carbon-medium") is None
-    assert _key_vendor("structured:antigravity:gemini-4-hydrogen-low") is None
+    assert _key_vendor("structured:antigravity:gemini-helium-low") is None
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX file ownership checks")
@@ -187,7 +187,7 @@ def test_stream_sends_image_sets_model_streams_chunks_and_closes_session(tmp_pat
 
     async def run() -> tuple[str, AntigravityProvider]:
         provider = AntigravityProvider(
-            "gemini-4-hydrogen-low",
+            "gemini-helium-low",
             workdir=str(tmp_path / "workdir"),
             transport_factory=lambda argv, cwd: FakeAcpTransport(peer),
         )
@@ -202,7 +202,7 @@ def test_stream_sends_image_sets_model_streams_chunks_and_closes_session(tmp_pat
 
     text, provider = asyncio.run(run())
     assert text == 'click 500 500\ndone "clicked"\n'
-    assert set_models == ["gemini-4-hydrogen-low"]
+    assert set_models == ["gemini-helium-low"]
     assert closed_sessions == ["sess-1"]
     assert prompts[0][0]["type"] == "image"
     assert prompts[0][0]["mimeType"] == "image/jpeg"
@@ -289,7 +289,7 @@ def test_stream_fails_closed_on_tool_call_or_permission_request(tmp_path: Path):
 
 
 def test_doctor_antigravity_plan_check():
-    cfg = Config(provider="antigravity:gemini-4-hydrogen-low")
+    cfg = Config(provider="antigravity:gemini-helium-low")
     line, fix = antigravity_plan_check(cfg, find=lambda _: "/Users/u/.gemini/bin/agy", status=lambda _: "signed-in")
     assert "signed in; selected" in line
     assert fix is None

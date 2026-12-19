@@ -10,8 +10,10 @@ extension AppState {
     static let antigravityProviderName = "Antigravity"
 
     static let antigravityModelPresets: [(id: String, title: String)] = [
-        ("gemini-4-hydrogen-low", "Gemini Hydrogen (Low) — Fast"),
-        ("gemini-helium-low", "Gemini Helium (Low)"),
+        ("gemini-helium-low", "Gemini Helium (Low) — Default"),
+        ("gemini-helium-medium", "Gemini Helium (Medium)"),
+        ("gemini-helium-high", "Gemini Helium (High)"),
+        ("gemini-4-hydrogen-low", "Gemini Hydrogen (Low) — Fastest"),
         ("gemini-4-carbon-low", "Gemini Carbon (Low)"),
         ("gemini-4-carbon-medium", "Gemini Carbon (Medium)"),
         ("gemini-4-neon-low", "Gemini Neon (Low)"),

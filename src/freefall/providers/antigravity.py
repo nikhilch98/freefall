@@ -59,7 +59,7 @@ from .chatgpt import (
     trusted_executable,
 )
 
-DEFAULT_MODEL = "gemini-4-hydrogen-low"
+DEFAULT_MODEL = "gemini-helium-low"
 THOUGHT_LEVELS = ("low", "medium", "high", "xhigh")
 FAMILY_ALIASES: dict[str, str] = {
     "hydrogen": "gemini-4-hydrogen-low",

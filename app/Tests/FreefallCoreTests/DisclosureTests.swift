@@ -121,7 +121,7 @@ import Testing
     @Test func antigravityPlanNamesGoogleWithoutAKey() {
         #expect(Disclosure.company(vendor: "antigravity") == "Google" && Disclosure.company(vendor: "agy") == "Google")
         #expect(Disclosure.recipients(provider: "Antigravity", liveProvider: nil, openAIKey: false) == ["Google"])
-        let text = Disclosure.firstRun(provider: "Antigravity", model: "gemini-4-hydrogen-low",
+        let text = Disclosure.firstRun(provider: "Antigravity", model: "gemini-helium-low",
                                        liveProvider: "gemini-live:gemini-4-live", liveOn: false, openAIKey: false)
         #expect(text == "Freefall sends your screen, your voice and the text of the app you are using to Google, while it is running.")
     }
