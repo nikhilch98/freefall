@@ -55,6 +55,8 @@ public enum BrainLaunch {
                  defaultModel: "qwen3-vl:4b-instruct", keyHint: "Runs on this Mac with Ollama, no key needed"),
         Provider(name: ChatGPTPlan.providerName, vendor: "chatgpt", keyAccount: nil,
                  defaultModel: "default", keyHint: "Uses your own Codex CLI (codex login), no API key"),
+        Provider(name: "Antigravity", vendor: "antigravity", keyAccount: nil,
+                 defaultModel: "gemini-4-hydrogen-low", keyHint: "Uses your own Antigravity CLI (agy login), no API key"),
         Provider(name: "Demo", vendor: "fake", keyAccount: nil,
                  defaultModel: "demo", keyHint: "A scripted model for a first look: no key, no network"),
     ]

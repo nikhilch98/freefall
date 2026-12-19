@@ -34,7 +34,7 @@ fn company(vendor: &str) -> Option<&'static str> {
         "openai" | "openai-responses" | "openai-realtime" | "realtime" | "openai-decisions" | "decisions"
         | "chatgpt" | "codex" => "OpenAI",
         "anthropic" | "claude" => "Anthropic",
-        "gemini" | "google" | "gemini-live" | "gemini-computer-use" => "Google",
+        "gemini" | "google" | "gemini-live" | "gemini-computer-use" | "antigravity" | "agy" => "Google",
         "deepseek" => "DeepSeek",
         "dashscope" | "qwen" | "qwen-omni" => "Alibaba Cloud",
         "vercel" => "Vercel",

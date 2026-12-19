@@ -36,6 +36,7 @@ from importlib import resources
 from typing import Callable
 
 CHATGPT_SPEC = "chatgpt:default"
+ANTIGRAVITY_SPEC = "antigravity:gemini-4-hydrogen-low"
 DEMO_SPEC = "fake:demo"
 LOCAL_DEFAULT = "qwen3-vl:4b-instruct"
 
@@ -136,14 +137,17 @@ def pick(
     chatgpt_signed_in: Callable[[], bool],
     ollama_models: Callable[[], list[str]],
     data: dict | None = None,
+    antigravity_signed_in: Callable[[], bool] = lambda: False,
 ) -> str:
-    """The spec to use. The two slow checks are called only when needed."""
+    """The spec to use. The slow checks are called only when needed."""
     measured = measured_safe_order(data)
     for vendor in measured:
         if has_key(vendor):
             return f"{vendor}:{default_model(vendor, data)}"
     if chatgpt_signed_in():
         return CHATGPT_SPEC
+    if antigravity_signed_in():
+        return ANTIGRAVITY_SPEC
     for vendor, _ in STATIC_DEFAULTS:
         model = default_model(vendor, data)
         if vendor not in measured and model and not unsafe(model, data) and has_key(vendor):

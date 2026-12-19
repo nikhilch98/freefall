@@ -185,7 +185,11 @@ struct SettingsView: View {
                 }
             }
             ModelPicksNote(provider: state.provider, model: state.model)
+            if state.provider == "Antigravity" {
+                AntigravityModelPresetsRow(state: state)
+            }
             ChatGPTPlanRow(state: state)
+            AntigravityPlanRow(state: state)
         }
     }
 

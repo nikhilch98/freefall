@@ -83,7 +83,7 @@ public enum ChatGPTPlan {
     /// `_candidate_dirs` in src/freefall/providers/chatgpt.py.
     public static func candidateDirectories(home: String, nvmBins: [String] = []) -> [String] {
         ["\(home)/.local/bin", "/opt/homebrew/bin", "/usr/local/bin", "\(home)/.npm-global/bin",
-         "\(home)/.bun/bin", "\(home)/.volta/bin", "\(home)/.cargo/bin"] + nvmBins.sorted(by: >)
+         "\(home)/.bun/bin", "\(home)/.volta/bin", "\(home)/.cargo/bin", "\(home)/.gemini/bin"] + nvmBins.sorted(by: >)
     }
 
     /// PATH folders that may be searched: absolute only. Empty, relative and

@@ -118,6 +118,14 @@ import Testing
                                                                           openAIKey: false)) == "Screen → OpenAI")
     }
 
+    @Test func antigravityPlanNamesGoogleWithoutAKey() {
+        #expect(Disclosure.company(vendor: "antigravity") == "Google" && Disclosure.company(vendor: "agy") == "Google")
+        #expect(Disclosure.recipients(provider: "Antigravity", liveProvider: nil, openAIKey: false) == ["Google"])
+        let text = Disclosure.firstRun(provider: "Antigravity", model: "gemini-4-hydrogen-low",
+                                       liveProvider: "gemini-live:gemini-4-live", liveOn: false, openAIKey: false)
+        #expect(text == "Freefall sends your screen, your voice and the text of the app you are using to Google, while it is running.")
+    }
+
     /// Picking DeepSeek (planner, and push to talk when no OpenAI key is
     /// saved) adds DeepSeek: nothing goes there until the user agrees to a
     /// disclosure that names it.

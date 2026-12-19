@@ -42,7 +42,13 @@ public enum AgentCLI: String, CaseIterable, Sendable {
     }
 
     /// An explicit path for this CLI (absolute; nothing else is tried).
-    public var explicitVariable: String? { self == .codex ? "FREEFALL_CODEX_BIN" : nil }
+    public var explicitVariable: String? {
+        switch self {
+        case .codex: return "FREEFALL_CODEX_BIN"
+        case .antigravity: return "FREEFALL_AGY_BIN"
+        case .claude: return nil
+        }
+    }
 
     /// What the card's button does.
     public var route: AgentRoute {
@@ -52,8 +58,7 @@ public enum AgentCLI: String, CaseIterable, Sendable {
         // Claude Free, Pro, Max or Ultra plan, so a signed-in Claude Code
         // leads to the Anthropic API key instead (docs/onboarding.md).
         case .claude: return .manual("Anthropic")
-        // No Antigravity route yet; Gemini with a key is the nearest one.
-        case .antigravity: return .manual("Gemini")
+        case .antigravity: return .provider("Antigravity")
         }
     }
 
@@ -62,7 +67,7 @@ public enum AgentCLI: String, CaseIterable, Sendable {
         switch self {
         case .codex: return "Your ChatGPT plan through the Codex CLI. No API key."
         case .claude: return "Anthropic lets only its own apps use a Claude plan. Add an Anthropic API key instead."
-        case .antigravity: return "Freefall cannot use Antigravity yet. A Gemini API key works today."
+        case .antigravity: return "Your Antigravity plan through the Antigravity CLI. No API key."
         }
     }
 
@@ -71,7 +76,7 @@ public enum AgentCLI: String, CaseIterable, Sendable {
         switch self {
         case .codex: return "Use ChatGPT"
         case .claude: return "Add Anthropic key"
-        case .antigravity: return "Add Gemini key"
+        case .antigravity: return "Use Antigravity"
         }
     }
 

@@ -12,10 +12,10 @@ Same boundary as the ChatGPT plan provider (providers/chatgpt.py):
   tokens; the CLI keeps its own state. The output is reduced to a category and
   dropped (it can hold an email address or a masked key).
 
-Only a ChatGPT sign-in can be used as a model today (`chatgpt:`). Anthropic's
-terms do not let other apps route requests through a Claude Free, Pro, Max or
-Ultra plan, so a signed-in Claude Code leads to an Anthropic API key instead.
-There is no Antigravity route yet. Kept in step with
+ChatGPT (`chatgpt:`) and Antigravity (`antigravity:` / `agy:`) sign-ins can be
+used directly as models without an API key. Anthropic's terms do not let other
+apps route requests through a Claude Free, Pro, Max or Ultra plan, so a
+signed-in Claude Code leads to an Anthropic API key instead. Kept in step with
 app/Sources/FreefallCore/AgentAccounts.swift.
 """
 
@@ -99,7 +99,7 @@ CLIS = (
         "agy",
         ("login", "--status"),
         "Antigravity",
-        "a Gemini API key (no Antigravity route yet)",
+        "provider antigravity: (no API key)",
         _classify_exit,
     ),
 )
@@ -114,6 +114,10 @@ def find(cli: AgentCLI, env: dict[str, str] | None = None, home: Path | None = N
     env = os.environ if env is None else env
     if cli.id == "codex":
         return chatgpt.find_codex(None, env=env, home=home)
+    if cli.id == "antigravity":
+        from .providers import antigravity
+
+        return antigravity.find_agy(None, env=env, home=home)
     seen: set[str] = set()
     for folder in [*chatgpt._candidate_dirs(home or Path.home()), *chatgpt._path_dirs(env)]:
         if folder in seen or not chatgpt._safe_owner(Path(folder)):

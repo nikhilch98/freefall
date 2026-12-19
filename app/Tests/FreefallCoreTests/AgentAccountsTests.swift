@@ -148,11 +148,14 @@ import Testing
         #expect(AgentCLI.antigravity.classify(exitCode: 2, output: "") == .signedOut)
     }
 
-    @Test func claudeLeadsToAnAPIKeyNotItsPlan() {
+    @Test func claudeLeadsToAnAPIKeyWhileCodexAndAntigravityUseTheirPlans() {
         // Anthropic does not let other apps route requests through a Claude plan.
         #expect(AgentCLI.claude.route == .manual("Anthropic"))
         #expect(AgentCLI.codex.route == .provider(ChatGPTPlan.providerName))
-        #expect(AgentCLI.antigravity.route == .manual("Gemini"))
+        #expect(AgentCLI.antigravity.route == .provider("Antigravity"))
+        #expect(AgentCLI.antigravity.buttonTitle == "Use Antigravity")
+        #expect(AgentCLI.antigravity.explicitVariable == "FREEFALL_AGY_BIN")
+        #expect(ChatGPTPlan.candidateDirectories(home: "/Users/test").contains("/Users/test/.gemini/bin"))
         for cli in AgentCLI.allCases {
             if case .provider(let p) = cli.route { #expect(BrainLaunch.providers.contains { $0.name == p }) }
             if case .manual(let p) = cli.route { #expect(BrainLaunch.provider(named: p).keyAccount != nil) }

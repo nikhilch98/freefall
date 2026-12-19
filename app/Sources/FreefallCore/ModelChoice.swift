@@ -34,9 +34,11 @@ public enum ModelChoice {
     }
 
     /// The offer for the selected provider, nil when it can already work.
-    /// A Codex CLI signed in with ChatGPT comes first (no key to paste), then
-    /// a provider whose key is already saved, then Settings.
+    /// A Codex CLI signed in with ChatGPT or an Antigravity CLI signed in
+    /// comes first (no key to paste), then a provider whose key is already
+    /// saved, then Settings.
     public static func offer(provider name: String, chatgpt: ChatGPTPlan.SignIn,
+                             antigravity: Bool = false,
                              keySaved: (String) -> Bool) -> Offer? {
         guard needsRealModel(provider: name, keySaved: keySaved) else { return nil }
         let p = BrainLaunch.provider(named: name)
@@ -44,6 +46,10 @@ public enum ModelChoice {
         if chatgpt.usable {
             return Offer(provider: ChatGPTPlan.providerName, title: "Use my ChatGPT plan",
                          note: why + " You are signed in to ChatGPT in the Codex CLI, so Freefall can use that plan with no API key.")
+        }
+        if antigravity {
+            return Offer(provider: "Antigravity", title: "Use Antigravity",
+                         note: why + " You are signed in to the Antigravity CLI, so Freefall can use your Antigravity plan with no API key.")
         }
         if let ready = BrainLaunch.providers.first(where: { q in q.keyAccount.map(keySaved) ?? false }) {
             return Offer(provider: ready.name, title: "Use \(ready.name)",
@@ -101,6 +107,7 @@ public enum ModelChoice {
     /// The disclosure names the chosen provider's company before anything is
     /// sent (AppState.connect waits for that consent).
     public static func firstWorking(keySaved: (String) -> Bool, chatgpt: ChatGPTPlan.SignIn,
+                                    antigravity: Bool = false,
                                     ollamaModels: [String], picks: ModelPicks = .shared) -> (provider: String, model: String) {
         let keyed = keyedProviders
         let measured = picks.measuredSafeOrder(vendors: keyed.map(\.vendor))
@@ -110,6 +117,7 @@ public enum ModelChoice {
             }
         }
         if chatgpt.usable { return (ChatGPTPlan.providerName, BrainLaunch.provider(named: ChatGPTPlan.providerName).defaultModel) }
+        if antigravity { return ("Antigravity", BrainLaunch.provider(named: "Antigravity").defaultModel) }
         for p in keyed where !measured.contains(p.vendor) {
             let model = preselectedModel(provider: p.name, picks: picks)
             if let account = p.keyAccount, keySaved(account), !picks.unsafe(model) { return (p.name, model) }
@@ -122,7 +130,7 @@ public enum ModelChoice {
     /// checks (Codex sign-in, Ollama's list) answer: anything below the ChatGPT plan.
     public static func mayImprove(provider name: String, picks: ModelPicks = .shared) -> Bool {
         let vendor = BrainLaunch.provider(named: name).vendor
-        if name == ChatGPTPlan.providerName { return false }
+        if name == ChatGPTPlan.providerName || name == "Antigravity" { return false }
         return !picks.measuredSafeOrder(vendors: keyedProviders.map(\.vendor)).contains(vendor)
     }
 

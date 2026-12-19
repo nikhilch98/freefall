@@ -129,6 +129,8 @@ def _key_vendor(spec: str) -> str | None:
         "whisper-local",
         "chatgpt",
         "codex",
+        "antigravity",
+        "agy",
         "parakeet",
         "canary",
         "whisper",
@@ -399,6 +401,8 @@ APP_PROVIDERS = {
     "vercel": "vercel",
     "vercel ai gateway": "vercel",
     "local": "ollama",
+    "chatgpt plan": "chatgpt",
+    "antigravity": "antigravity",
     "demo": "fake",
 }
 # Set by Freefall.app on the brain it starts: the key env var names it supplied
@@ -745,6 +749,38 @@ def chatgpt_plan_check(cfg: Config, find=None, status=None) -> tuple[str, str | 
     return line, fix
 
 
+def antigravity_plan_check(cfg: Config, find=None, status=None) -> tuple[str, str | None]:
+    """(status line, fix or None) for Antigravity (`antigravity:` / `agy:`).
+    Runs only `agy login --status` and reports its category: never a token,
+    never the CLI's own output, and credential files are never opened."""
+    from .providers import antigravity, chatgpt
+
+    agy = (find or antigravity.find_agy)(cfg)
+    selected = split_spec(cfg.provider)[0] in ("antigravity", "agy")
+    if not agy:
+        if chatgpt.ownership_issue():
+            line = "Antigravity CLI lookup skipped (file ownership checks unavailable on this platform)"
+            fix = "Freefall cannot verify Antigravity CLI file ownership. Choose another provider."
+            return line, fix if selected else None
+        return (
+            "Antigravity CLI not found (optional: lets Freefall use your Antigravity plan, provider antigravity:)",
+            antigravity.INSTALL_HINT if selected else None,
+        )
+    state = (status or antigravity.login_status)(agy)
+    words = {
+        "signed-in": "signed in",
+        "signed-out": "not signed in",
+        "timed-out": "sign-in check timed out",
+    }.get(state, "sign-in state unknown")
+    line = f"Antigravity CLI at {agy}, {words}" + (
+        "; selected" if selected else "; use it with --provider antigravity:"
+    )
+    fix = None
+    if selected and state != "signed-in":
+        fix = f"Antigravity is selected but the Antigravity CLI is {words}. {antigravity.SIGN_IN_HINT}"
+    return line, fix
+
+
 def agent_accounts_check(detect=None) -> list[str]:
     """`codex login status`, `claude auth status` and `agy login --status`, at
     once, each with a deadline; categories only, no credential file opened."""
@@ -844,6 +880,8 @@ def cmd_doctor(args) -> int:
     print_report(f"Voice (speech-to-text): {voice_line}", rest="  ")
     plan_line, plan_fix = chatgpt_plan_check(cfg)
     print_report(f"ChatGPT plan: {plan_line}", rest="  ")
+    agy_line, agy_fix = antigravity_plan_check(cfg)
+    print_report(f"Antigravity plan: {agy_line}", rest="  ")
     print_report("Agent CLIs signed in on this Mac (their own status command only):")
     for line in agent_accounts_check():
         print_report(line, first="  ", rest="    ")
@@ -851,6 +889,8 @@ def cmd_doctor(args) -> int:
     up = _local_up(local)
     if "signed in with ChatGPT" in plan_line:
         up.add("chatgpt")  # the user's ChatGPT plan is a usable model with no key
+    if ", signed in;" in agy_line:
+        up.add("antigravity")  # the user's Antigravity plan is a usable model with no key
     fixes = app_fixes + doctor_fixes(perms, keys, up, cfg, _host_app(), selection, app_installed=has_app)
     if has_app:
         # Not fixes: turning these on helps only `freefall run` in this terminal, never Freefall.app.
@@ -864,6 +904,8 @@ def cmd_doctor(args) -> int:
         fixes.append(voice_fix)
     if plan_fix:
         fixes.append(plan_fix)
+    if agy_fix:
+        fixes.append(agy_fix)
     for note in doctor_notes(cfg):
         print()
         print_report(f"Note: {note}", rest="  ")

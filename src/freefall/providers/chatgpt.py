@@ -179,6 +179,7 @@ def _candidate_dirs(home: Path) -> list[str]:
         str(home / ".bun/bin"),
         str(home / ".volta/bin"),
         str(home / ".cargo/bin"),
+        str(home / ".gemini/bin"),
     ]
     dirs += sorted(glob(str(home / ".nvm/versions/node/*/bin")), reverse=True)
     return dirs
